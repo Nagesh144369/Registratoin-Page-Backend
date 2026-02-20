@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin • interactive theme</title>
+    <style>
+        /* ===== CSS variables + reset ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            transition: background-color 0.25s ease, border-color 0.2s, box-shadow 0.2s, color 0.2s;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg-gradient);
+            --bg-gradient: linear-gradient(145deg, #1e1b4b 0%, #312e81 100%);
+            --navbar-bg: rgba(15, 23, 42, 0.9);
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --card-bg: #1e293b;
+            --card-hover: #2d3a4f;
+            --border-light: #334155;
+            --shadow: 0 25px 40px -10px rgba(0, 0, 0, 0.6);
+            --accent: #ef4444;
+            --accent-hover: #dc2626;
+            --nav-hover: rgba(239, 68, 68, 0.25);
+            --stat-icon-bg: #2d3a4f;
+            --profile-label: #94a3b8;
+            --table-header-bg: #0f172a;
+            --table-row-hover: #2d3a4f;
+            --delete-btn-bg: #dc2626;
+            --delete-btn-hover: #b91c1c;
+            --refresh-btn-bg: #10b981;
+            --refresh-btn-hover: #059669;
+        }
+
+        body.light {
+            --bg-gradient: linear-gradient(145deg, #667eea 0%, #764ba2 100%);
+            --navbar-bg: rgba(255,255,255,0.9);
+            --text-primary: #0f172a;
+            --text-secondary: #1e293b;
+            --card-bg: #ffffff;
+            --card-hover: #f8fafc;
+            --border-light: #cbd5e1;
+            --shadow: 0 20px 35px -8px rgba(0, 55, 100, 0.25);
+            --accent: #dc2626;
+            --accent-hover: #b91c1c;
+            --nav-hover: rgba(220, 38, 38, 0.1);
+            --stat-icon-bg: #e0f2fe;
+            --profile-label: #334155;
+            --table-header-bg: #f1f5f9;
+            --table-row-hover: #f8fafc;
+            --delete-btn-bg: #dc2626;
+            --delete-btn-hover: #b91c1c;
+            --refresh-btn-bg: #28a745;
+            --refresh-btn-hover: #218838;
+        }
+
+        /* ===== navbar (glassmorphism) ===== */
+        .navbar {
+            background: var(--navbar-bg);
+            backdrop-filter: blur(12px) saturate(180%);
+            -webkit-backdrop-filter: blur(12px) saturate(180%);
+            padding: 0.75rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            flex-wrap: wrap;
+        }
+
+        .navbar h1 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, var(--accent), #f59e0b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.2rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: var(--text-primary);
+            text-decoration: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            font-weight: 500;
+            background: transparent;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .nav-links a:hover {
+            background: var(--nav-hover);
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .nav-links a.active {
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 6px 14px rgba(220, 38, 38, 0.4);
+        }
+
+        /* theme toggle & admin info */
+        .admin-info {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            color: var(--text-primary);
+        }
+
+        #adminBadge {
+            font-weight: 600;
+            background: rgba(255,255,255,0.1);
+            padding: 0.4rem 1rem;
+            border-radius: 40px;
+            border: 1px solid var(--border-light);
+        }
+
+        .theme-toggle {
+            background: var(--card-bg);
+            border: 1px solid var(--border-light);
+            border-radius: 40px;
+            padding: 0.3rem 0.8rem;
+            display: flex;
+            gap: 0.4rem;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        }
+
+        .theme-toggle span {
+            font-size: 1.2rem;
+            line-height: 1;
+        }
+
+        .logout-btn {
+            background: transparent;
+            border: 1.5px solid var(--accent);
+            color: var(--accent);
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .logout-btn:hover {
+            background: var(--accent);
+            color: white;
+            transform: scale(1.02);
+        }
+
+        /* ===== main container ===== */
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        /* stats grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 1.8rem 1.2rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: all 0.25s;
+            border: 1px solid transparent;
+            backdrop-filter: blur(4px);
+        }
+        .stat-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--accent);
+            background: var(--card-hover);
+        }
+        .stat-card .icon {
+            font-size: 2.8rem;
+            margin-bottom: 1rem;
+            background: var(--stat-icon-bg);
+            width: 70px;
+            height: 70px;
+            line-height: 70px;
+            border-radius: 50%;
+            margin-left: auto;
+            margin-right: auto;
+            color: var(--accent);
+        }
+        .stat-card h3 {
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        .stat-card p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        /* users section */
+        .users-section {
+            background: var(--card-bg);
+            border-radius: 28px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(4px);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .section-header h3 {
+            font-size: 1.8rem;
+            color: var(--text-primary);
+        }
+
+        .refresh-btn {
+            background: var(--refresh-btn-bg);
+            color: white;
+            border: none;
+            padding: 0.7rem 1.8rem;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 8px 14px -6px var(--refresh-btn-bg);
+            font-size: 1rem;
+        }
+        .refresh-btn:hover {
+            background: var(--refresh-btn-hover);
+            transform: scale(1.02);
+        }
+
+        /* table */
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 20px;
+            background: var(--card-hover);
+            padding: 0.5rem;
+        }
+
+        .users-table {
+            width: 100%;
+            border-collapse: collapse;
+            color: var(--text-primary);
+        }
+        .users-table th {
+            background: var(--table-header-bg);
+            padding: 1rem 0.8rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+        }
+        .users-table td {
+            padding: 1rem 0.8rem;
+            border-bottom: 1px solid var(--border-light);
+        }
+        .users-table tbody tr:hover {
+            background: var(--table-row-hover);
+        }
+
+        .delete-btn {
+            background: var(--delete-btn-bg);
+            color: white;
+            border: none;
+            padding: 0.4rem 1rem;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .delete-btn:hover {
+            background: var(--delete-btn-hover);
+            transform: scale(1.03);
+        }
+
+        /* loading / empty states */
+        .loading, .no-users {
+            text-align: center;
+            padding: 3rem;
+            background: var(--card-bg);
+            border-radius: 24px;
+            color: var(--text-primary);
+        }
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid var(--border-light);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            margin: 1.5rem auto;
+            animation: spin 1s infinite linear;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .retry-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 40px;
+            font-weight: 600;
+            margin-top: 1rem;
+            cursor: pointer;
+        }
+
+        /* mobile */
+        @media (max-width: 700px) {
+            .navbar {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 1rem;
+            }
+            .admin-info {
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+<body class="light">
+    <nav class="navbar">
+        <h1>🛡️ Admin</h1>
+        <div class="nav-links">
+            <a href="index.html">📝 Register</a>
+            <a href="login.html">🔐 Login</a>
+            <a href="dashboard.html">📊 Dashboard</a>
+            <a href="admin.html" class="active">🛡️ Admin</a>
+            <!-- dark/light toggle -->
+            <div class="theme-toggle" id="themeToggle" title="switch theme">
+                <span>🌞</span>
+                <span>🌙</span>
+            </div>
+        </div>
+        <div class="admin-info">
+            <span id="adminBadge">👑 Admin</span>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- stats cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="icon">👥</div>
+                <h3 id="totalUsers">0</h3>
+                <p>Total Users</p>
+            </div>
+            <div class="stat-card">
+                <div class="icon">📅</div>
+                <h3 id="todayRegistrations">0</h3>
+                <p>Today's signups</p>
+            </div>
+            <div class="stat-card">
+                <div class="icon">⚡</div>
+                <h3>Active</h3>
+                <p>System online</p>
+            </div>
+            <div class="stat-card">
+                <div class="icon">⏰</div>
+                <h3 id="lastUpdate">-</h3>
+                <p>Last refresh</p>
+            </div>
+        </div>
+
+        <!-- users section -->
+        <div class="users-section">
+            <div class="section-header">
+                <h3>📋 Registered users</h3>
+                <button class="refresh-btn" onclick="loadUsers()">
+                    <span style="display: flex; gap: 8px; align-items: center;">🔄 Refresh</span>
+                </button>
+            </div>
+
+            <!-- loading indicator -->
+            <div id="loadingUsers" class="loading" style="display: block;">
+                <div class="spinner"></div>
+                <h4>Fetching user data...</h4>
+                <p>Please wait</p>
+            </div>
+
+            <!-- table container (hidden by default) -->
+            <div id="usersContent" style="display: none;">
+                <div class="table-wrapper">
+                    <table class="users-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Mobile</th>
+                                <th>Gender</th>
+                                <th>DOB</th>
+                                <th>Address</th>
+                                <th>Registered</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- no users placeholder -->
+            <div id="noUsers" class="no-users" style="display: none;">
+                <h4 style="margin-bottom: 0.5rem;">📭 No users found</h4>
+                <p>Be the first to register!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ================= THEME TOGGLE (light/dark) =================
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+
+        // Load saved theme (default light)
+        if (localStorage.getItem('adminTheme') === 'dark') {
+            body.classList.remove('light');
+            body.classList.add('dark');
+        } else {
+            body.classList.add('light');
+            body.classList.remove('dark');
+        }
+
+        themeToggle.addEventListener('click', () => {
+            if (body.classList.contains('light')) {
+                body.classList.remove('light');
+                body.classList.add('dark');
+                localStorage.setItem('adminTheme', 'dark');
+            } else {
+                body.classList.remove('dark');
+                body.classList.add('light');
+                localStorage.setItem('adminTheme', 'light');
+            }
+        });
+
+        // ================= ADMIN DASHBOARD LOGIC =================
+        console.log('🛡️ Admin Dashboard loading...');
+        
+        // Simple check: optional admin restriction
+        // For demo, we load users anyway
+
+        function loadUsers() {
+            console.log('📊 Fetching users from server...');
+            document.getElementById('loadingUsers').style.display = 'block';
+            document.getElementById('usersContent').style.display = 'none';
+            document.getElementById('noUsers').style.display = 'none';
+
+            // Simulated fetch (since /users endpoint may not exist)
+            // In real app you'd do: fetch('/users')
+            setTimeout(() => {
+                // Mock data for demonstration
+                const mockUsers = [
+                    { id: 1, name: 'Alex Johnson', email: 'alex@gmail.com', mobile: '9876543210', gender: 'Male', dob: '1995-06-15', address: 'MG Road, Pune', created_at: new Date().toISOString() },
+                    { id: 2, name: 'Sam Rivera', email: 'sam@gmail.com', mobile: '8765432109', gender: 'Female', dob: '1998-03-22', address: 'Linking St, Bangalore', created_at: new Date(Date.now() - 86400000).toISOString() },
+                    { id: 3, name: 'Taylor Chen', email: 'taylor@gmail.com', mobile: '9123456780', gender: 'Male', dob: '1990-11-02', address: 'Park Ave, Mumbai', created_at: new Date().toISOString() },
+                ];
+
+                console.log('📡 Received mock users:', mockUsers);
+                displayUsers(mockUsers);
+                updateStats(mockUsers);
+            }, 800); // simulate network delay
+        }
+
+        function displayUsers(users) {
+            const tbody = document.getElementById('usersTableBody');
+            tbody.innerHTML = '';
+
+            if (users.length === 0) {
+                showNoUsers();
+                return;
+            }
+
+            users.forEach(user => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${user.id}</td>
+                    <td>${user.name}</td>
+                    <td>${user.email}</td>
+                    <td>${user.mobile || '-'}</td>
+                    <td>${user.gender || '-'}</td>
+                    <td>${user.dob || '-'}</td>
+                    <td>${user.address || '-'}</td>
+                    <td>${formatDate(user.created_at)}</td>
+                    <td>
+                        <button class="delete-btn" onclick="deleteUser(${user.id}, '${user.email}')">
+                            🗑️ Delete
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            document.getElementById('usersContent').style.display = 'block';
+            document.getElementById('loadingUsers').style.display = 'none';
+        }
+
+        function updateStats(users) {
+            const total = users.length;
+            document.getElementById('totalUsers').textContent = total;
+
+            const today = new Date().toDateString();
+            const todayReg = users.filter(u => {
+                if (!u.created_at) return false;
+                return new Date(u.created_at).toDateString() === today;
+            }).length;
+            document.getElementById('todayRegistrations').textContent = todayReg;
+
+            document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString();
+        }
+
+        function showNoUsers() {
+            document.getElementById('noUsers').style.display = 'block';
+            document.getElementById('usersContent').style.display = 'none';
+            document.getElementById('loadingUsers').style.display = 'none';
+            document.getElementById('totalUsers').textContent = '0';
+            document.getElementById('todayRegistrations').textContent = '0';
+            document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString();
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return '-';
+            const d = new Date(dateString);
+            return d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function deleteUser(userId, userEmail) {
+            if (!confirm(`Delete user ${userEmail} (ID: ${userId})?`)) return;
+            alert(`🗑️ Delete action for ${userEmail} (simulated). In production, call DELETE /users/${userId}`);
+            // In real app: fetch(...).then(() => loadUsers())
+            // For demo, we just refresh with same mock data (no actual delete)
+            loadUsers(); // simulates refresh
+        }
+
+        function logout() {
+            if (confirm('Logout from admin panel?')) {
+                window.location.href = 'login.html';
+            }
+        }
+
+        // Auto-load on page load
+        document.addEventListener('DOMContentLoaded', loadUsers);
+        
+    </script>
+</body>
+</html>

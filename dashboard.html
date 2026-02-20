@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard • interactive theme</title>
+    <style>
+        /* ===== CSS variables + reset ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            transition: background-color 0.25s ease, border-color 0.2s, box-shadow 0.2s, color 0.2s;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg-gradient);
+            --bg-gradient: linear-gradient(145deg, #e0f2fe 0%, #bae6fd 100%);
+            --navbar-bg: rgba(255,255,255,0.85);
+            --text-primary: #0f172a;
+            --text-secondary: #1e293b;
+            --card-bg: #ffffff;
+            --card-hover: #f8fafc;
+            --input-bg: #f8fafc;
+            --border-light: #cbd5e1;
+            --shadow: 0 20px 35px -8px rgba(0, 55, 100, 0.25);
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --nav-hover: rgba(37, 99, 235, 0.1);
+            --stat-icon-bg: #e0f2fe;
+            --profile-label: #334155;
+            --profile-value: #0f172a;
+            --profile-item-bg: #f1f5f9;
+            --profile-border: #2563eb;
+        }
+
+        body.dark {
+            --bg-gradient: linear-gradient(145deg, #0b1120 0%, #1a2639 100%);
+            --navbar-bg: rgba(15, 23, 42, 0.9);
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --card-bg: #1e293b;
+            --card-hover: #2d3a4f;
+            --input-bg: #0f172a;
+            --border-light: #334155;
+            --shadow: 0 25px 40px -10px rgba(0, 0, 0, 0.6);
+            --accent: #3b82f6;
+            --accent-hover: #60a5fa;
+            --nav-hover: rgba(59, 130, 246, 0.25);
+            --stat-icon-bg: #2d3a4f;
+            --profile-label: #94a3b8;
+            --profile-value: #f1f5f9;
+            --profile-item-bg: #0f172a;
+            --profile-border: #3b82f6;
+        }
+
+        /* ===== navbar (glassmorphism) ===== */
+        .navbar {
+            background: var(--navbar-bg);
+            backdrop-filter: blur(12px) saturate(180%);
+            -webkit-backdrop-filter: blur(12px) saturate(180%);
+            padding: 0.75rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            flex-wrap: wrap;
+        }
+
+        .navbar h1 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, var(--accent), #7c3aed);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.2rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: var(--text-primary);
+            text-decoration: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            font-weight: 500;
+            background: transparent;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .nav-links a:hover {
+            background: var(--nav-hover);
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .nav-links a.active {
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 6px 14px rgba(37, 99, 235, 0.4);
+        }
+
+        /* theme toggle & user info */
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            color: var(--text-primary);
+        }
+
+        #navUserName {
+            font-weight: 600;
+            background: rgba(255,255,255,0.1);
+            padding: 0.4rem 1rem;
+            border-radius: 40px;
+            border: 1px solid var(--border-light);
+        }
+
+        .theme-toggle {
+            background: var(--card-bg);
+            border: 1px solid var(--border-light);
+            border-radius: 40px;
+            padding: 0.3rem 0.8rem;
+            display: flex;
+            gap: 0.4rem;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        }
+
+        .theme-toggle span {
+            font-size: 1.2rem;
+            line-height: 1;
+        }
+
+        .logout-btn {
+            background: transparent;
+            border: 1.5px solid var(--accent);
+            color: var(--accent);
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .logout-btn:hover {
+            background: var(--accent);
+            color: white;
+            transform: scale(1.02);
+        }
+
+        /* ===== main container ===== */
+        .container {
+            max-width: 1300px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        /* loading */
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            background: var(--card-bg);
+            border-radius: 32px;
+            box-shadow: var(--shadow);
+            color: var(--text-primary);
+            animation: gentlePop 0.5s;
+        }
+
+        .loading h3 {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid var(--border-light);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            margin: 1.5rem auto;
+            animation: spin 1s infinite linear;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* welcome card */
+        .welcome-card {
+            background: var(--card-bg);
+            border-radius: 28px;
+            padding: 2.2rem;
+            margin-bottom: 2.5rem;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: transform 0.2s;
+        }
+        .welcome-card:hover {
+            transform: scale(1.01);
+        }
+        .welcome-card h2 {
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(145deg, var(--accent), #a855f7);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .welcome-card p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        /* stats grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 1.8rem 1.2rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: all 0.25s;
+            border: 1px solid transparent;
+        }
+        .stat-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--accent);
+            background: var(--card-hover);
+        }
+        .stat-card .icon {
+            font-size: 2.8rem;
+            margin-bottom: 1rem;
+            background: var(--stat-icon-bg);
+            width: 70px;
+            height: 70px;
+            line-height: 70px;
+            border-radius: 50%;
+            margin-left: auto;
+            margin-right: auto;
+            color: var(--accent);
+        }
+        .stat-card h3 {
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            font-size: 1.3rem;
+        }
+        .stat-card p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        /* profile section */
+        .profile-section {
+            background: var(--card-bg);
+            border-radius: 28px;
+            padding: 2.2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .profile-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .profile-header h3 {
+            font-size: 1.8rem;
+            color: var(--text-primary);
+        }
+        .edit-btn {
+            background: linear-gradient(135deg, var(--accent), #4f46e5);
+            color: white;
+            border: none;
+            padding: 0.7rem 1.8rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 8px 14px -6px var(--accent);
+        }
+        .edit-btn:hover {
+            transform: scale(1.03);
+            background: var(--accent-hover);
+        }
+
+        .profile-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .profile-item {
+            padding: 1.3rem 1.5rem;
+            background: var(--profile-item-bg);
+            border-radius: 18px;
+            border-left: 6px solid var(--profile-border);
+            transition: 0.15s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.03);
+        }
+        .profile-item:hover {
+            transform: translateX(4px);
+        }
+        .profile-item label {
+            font-weight: 700;
+            color: var(--profile-label);
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .profile-item span {
+            color: var(--profile-value);
+            font-size: 1.1rem;
+            font-weight: 500;
+            word-break: break-word;
+        }
+
+        @keyframes gentlePop {
+            0% { opacity: 0; transform: scale(0.96); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        /* mobile */
+        @media (max-width: 700px) {
+            .navbar {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 1rem;
+            }
+            .user-info {
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <h1>📊 Dashboard</h1>
+        <div class="nav-links">
+            <a href="index.html">📝 Register</a>
+            <a href="login.html">🔐 Login</a>
+            <a href="dashboard.html" class="active">📊 Dashboard</a>
+            <a href="admin.html">🛡️ Admin</a>
+            <!-- dark/light toggle integrated -->
+            <div class="theme-toggle" id="themeToggle" title="switch theme">
+                <span>🌞</span>
+                <span>🌙</span>
+            </div>
+        </div>
+        <div class="user-info">
+            <span id="navUserName">Welcome!</span>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- loading state with spinner -->
+        <div id="loadingMessage" class="loading">
+            <h3>Loading your dashboard...</h3>
+            <div class="spinner"></div>
+            <p>Please wait while we fetch your information.</p>
+        </div>
+
+        <!-- main dashboard content (hidden initially) -->
+        <div id="dashboardContent" style="display: none;">
+            <div class="welcome-card">
+                <h2 id="welcomeMessage">Welcome back!</h2>
+                <p>Here's your account overview and recent activity.</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="icon">👤</div>
+                    <h3>Profile Status</h3>
+                    <p>✅ Account Active</p>
+                </div>
+                <div class="stat-card">
+                    <div class="icon">📅</div>
+                    <h3>Member Since</h3>
+                    <p id="memberSince">-</p>
+                </div>
+                <div class="stat-card">
+                    <div class="icon">🔐</div>
+                    <h3>Security</h3>
+                    <p>🔒 Password Protected</p>
+                </div>
+                <div class="stat-card">
+                    <div class="icon">📧</div>
+                    <h3>Email Status</h3>
+                    <p>✓ Verified</p>
+                </div>
+            </div>
+
+            <div class="profile-section">
+                <div class="profile-header">
+                    <h3>📇 Your Profile Information</h3>
+                    <button class="edit-btn" onclick="editProfile()">✎ Edit Profile</button>
+                </div>
+                
+                <div class="profile-grid">
+                    <div class="profile-item">
+                        <label>Full Name</label>
+                        <span id="profileName">-</span>
+                    </div>
+                    <div class="profile-item">
+                        <label>Email Address</label>
+                        <span id="profileEmail">-</span>
+                    </div>
+                    <div class="profile-item">
+                        <label>Mobile Number</label>
+                        <span id="profileMobile">-</span>
+                    </div>
+                    <div class="profile-item">
+                        <label>Gender</label>
+                        <span id="profileGender">-</span>
+                    </div>
+                    <div class="profile-item">
+                        <label>Date of Birth</label>
+                        <span id="profileDob">-</span>
+                    </div>
+                    <div class="profile-item">
+                        <label>Address</label>
+                        <span id="profileAddress">-</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ================= THEME TOGGLE (dark/light) =================
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+
+        if (localStorage.getItem('theme') === 'dark') {
+            body.classList.add('dark');
+        } else {
+            body.classList.remove('dark');
+        }
+
+        themeToggle.addEventListener('click', () => {
+            body.classList.toggle('dark');
+            localStorage.setItem('theme', body.classList.contains('dark') ? 'dark' : 'light');
+        });
+
+        // ================= DASHBOARD LOGIC =================
+        const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+
+        if (!currentUser) {
+            alert('🔐 Please login first');
+            window.location.href = 'login.html';
+        } else {
+            loadDashboard();
+        }
+
+        function loadDashboard() {
+            // hide loading, show content
+            document.getElementById('loadingMessage').style.display = 'none';
+            document.getElementById('dashboardContent').style.display = 'block';
+            
+            // update navbar
+            document.getElementById('navUserName').textContent = `👋 ${currentUser.name || 'User'}!`;
+            
+            // welcome message
+            document.getElementById('welcomeMessage').textContent = `Welcome back, ${currentUser.name}! ✨`;
+            
+            // populate profile fields
+            document.getElementById('profileName').textContent = currentUser.name || '—';
+            document.getElementById('profileEmail').textContent = currentUser.email || '—';
+            document.getElementById('profileMobile').textContent = currentUser.mobile || '—';
+            document.getElementById('profileGender').textContent = currentUser.gender || '—';
+            document.getElementById('profileDob').textContent = currentUser.dob || '—';
+            document.getElementById('profileAddress').textContent = currentUser.address || '—';
+            
+            // member since (if you have reg date, otherwise use current)
+            // try to get from localStorage, or fallback
+            const regDate = currentUser.registeredAt ? new Date(currentUser.registeredAt) : new Date();
+            document.getElementById('memberSince').textContent = regDate.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+            
+            console.log('📊 Dashboard loaded for user:', currentUser);
+        }
+
+        function editProfile() {
+            // you can expand this later
+            alert('✏️ Edit profile functionality — you can connect this to a backend later.');
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('currentUser');
+                console.log('👋 User logged out');
+                window.location.href = 'login.html';
+            }
+        }
+
+        // optional: simulate real registration date if stored during signup
+        // you could enhance currentUser in register page to include .registeredAt
+        // for now it's fine
+    </script>
+</body>
+</html>

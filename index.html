@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register • interactive theme</title>
+    <style>
+        /* ===== CSS variables + reset ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            transition: background-color 0.25s ease, border-color 0.2s, box-shadow 0.2s;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-gradient);
+            --bg-gradient: linear-gradient(145deg, #e0f2fe 0%, #bae6fd 100%);
+            --navbar-bg: rgba(255,255,255,0.85);
+            --text-primary: #0f172a;
+            --text-secondary: #1e293b;
+            --card-bg: #ffffff;
+            --input-bg: #f8fafc;
+            --input-border: #cbd5e1;
+            --input-focus: #0284c7;
+            --shadow: 0 20px 35px -8px rgba(0, 55, 100, 0.25);
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --nav-hover: rgba(37, 99, 235, 0.1);
+            --result-bg: #f1f5f9;
+            --placeholder: #64748b;
+        }
+
+        body.dark {
+            --bg-gradient: linear-gradient(145deg, #0b1120 0%, #1a2639 100%);
+            --navbar-bg: rgba(15, 23, 42, 0.9);
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --card-bg: #1e293b;
+            --input-bg: #0f172a;
+            --input-border: #334155;
+            --input-focus: #38bdf8;
+            --shadow: 0 25px 40px -10px rgba(0, 0, 0, 0.6);
+            --accent: #3b82f6;
+            --accent-hover: #60a5fa;
+            --nav-hover: rgba(59, 130, 246, 0.25);
+            --result-bg: #0f172a;
+            --placeholder: #94a3b8;
+        }
+
+        /* ===== navbar (glassmorphism) ===== */
+        .navbar {
+            background: var(--navbar-bg);
+            backdrop-filter: blur(12px) saturate(180%);
+            -webkit-backdrop-filter: blur(12px) saturate(180%);
+            padding: 0.75rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .navbar .logo {
+            font-size: 1.6rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, var(--accent), #7c3aed);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: var(--text-primary);
+            text-decoration: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            font-weight: 500;
+            background: transparent;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .nav-links a:hover {
+            background: var(--nav-hover);
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .nav-links a.active {
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 6px 14px rgba(37, 99, 235, 0.4);
+        }
+
+        /* theme toggle button */
+        .theme-toggle {
+            background: var(--card-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 40px;
+            padding: 0.3rem 0.8rem;
+            display: flex;
+            gap: 0.4rem;
+            cursor: pointer;
+            margin-left: 1rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        }
+
+        .theme-toggle span {
+            font-size: 1.2rem;
+            line-height: 1;
+            filter: drop-shadow(0 2px 2px rgba(0,0,0,0.1));
+        }
+
+        /* ===== main layout ===== */
+        .main-content {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem 1.5rem;
+        }
+
+        /* ===== card ===== */
+        .box {
+            width: 460px;
+            background: var(--card-bg);
+            padding: 2rem 2rem 2.2rem;
+            border-radius: 32px;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255,255,255,0.2);
+            transform: translateY(0);
+            transition: transform 0.3s, box-shadow 0.4s;
+        }
+
+        .box:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 30px 45px -12px rgba(0, 0, 0, 0.35);
+        }
+
+        h2 {
+            text-align: center;
+            font-weight: 600;
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(145deg, var(--accent), #a855f7);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        /* form */
+        label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 1rem;
+            display: block;
+            color: var(--text-secondary);
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 0.85rem 1rem;
+            margin-top: 0.25rem;
+            background: var(--input-bg);
+            border: 1.5px solid var(--input-border);
+            border-radius: 18px;
+            font-size: 0.95rem;
+            color: var(--text-primary);
+            outline: none;
+            transition: 0.2s;
+        }
+
+        input:focus, textarea:focus {
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.15);
+        }
+
+        input::placeholder, textarea::placeholder {
+            color: var(--placeholder);
+            opacity: 0.7;
+        }
+
+        .gender {
+            display: flex;
+            gap: 2rem;
+            margin: 0.5rem 0 0.2rem;
+            align-items: center;
+        }
+
+        .gender input {
+            width: auto;
+            margin-right: 0.25rem;
+            accent-color: var(--accent);
+        }
+
+        .gender label {
+            display: inline;
+            margin: 0;
+            text-transform: none;
+            font-weight: 400;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 1.8rem;
+            padding: 1rem;
+            border: none;
+            border-radius: 40px;
+            background: linear-gradient(135deg, var(--accent), #4f46e5);
+            color: white;
+            font-weight: 700;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.25s;
+            box-shadow: 0 10px 18px -8px var(--accent);
+            letter-spacing: 0.5px;
+        }
+
+        button:hover {
+            transform: scale(1.02);
+            background: linear-gradient(135deg, var(--accent-hover), #6366f1);
+            box-shadow: 0 18px 25px -10px var(--accent);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        /* result panel */
+        #result {
+            display: none;
+            margin-top: 1.8rem;
+            background: var(--result-bg);
+            padding: 1.3rem;
+            border-radius: 20px;
+            border-left: 6px solid #10b981;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            color: var(--text-primary);
+            font-weight: 500;
+            animation: gentlePop 0.3s;
+        }
+
+        @keyframes gentlePop {
+            0% { opacity: 0.3; transform: scale(0.92); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 1.8rem;
+        }
+        .login-link a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+            border-bottom: 2px solid transparent;
+            transition: 0.2s;
+        }
+        .login-link a:hover {
+            border-bottom-color: var(--accent);
+        }
+
+        /* checkbox style */
+        label input[type="checkbox"] {
+            width: auto;
+            margin-right: 0.5rem;
+            accent-color: var(--accent);
+            transform: scale(1.1);
+        }
+
+        /* small adjustments */
+        textarea {
+            resize: vertical;
+            min-height: 70px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">✨ MyApp</div>
+        <div class="nav-links">
+            <a href="index.html" class="active">📝 Register</a>
+            <a href="login.html">🔐 Login</a>
+            <a href="dashboard.html">📊 Dashboard</a>
+            <a href="admin.html">🛡️ Admin</a>
+            <!-- dark/light toggle -->
+            <div class="theme-toggle" id="themeToggle" title="switch theme">
+                <span>🌞</span>
+                <span>🌙</span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <div class="box">
+            <h2>✨ Create account</h2>
+
+            <form id="registrationForm" onsubmit="register(event)">
+                <label>First name</label>
+                <input type="text" id="fname" name="fname" placeholder="Alex" required>
+
+                <label>Last name</label>
+                <input type="text" id="lname" name="lname" placeholder="Johnson" required>
+
+                <label>Email (Gmail only)</label>
+                <input type="email" id="email" name="email" placeholder="alex.j@gmail.com" required>
+
+                <label>Password (strong: upper, lower, number, special)</label>
+                <input type="password" id="pwd" name="password" placeholder="••••••••" required>
+
+                <label>Confirm password</label>
+                <input type="password" id="cpwd" name="confirmPassword" placeholder="••••••••" required>
+
+                <label>Mobile (Indian)</label>
+                <input type="tel" id="mobile" name="mobile" placeholder="9876543210" required>
+
+                <label>Gender</label>
+                <div class="gender">
+                    <span><input type="radio" name="gender" value="Male" required> Male</span>
+                    <span><input type="radio" name="gender" value="Female" required> Female</span>
+                </div>
+
+                <label>Date of birth</label>
+                <input type="date" id="dob" name="dob" required>
+
+                <label>Address (max 15 chars, no symbols)</label>
+                <textarea id="address" name="address" rows="2" placeholder="MG Road, Pune" required></textarea>
+
+                <label style="display: flex; align-items: center; gap: 0.5rem; text-transform: none;">
+                    <input type="checkbox" id="agree" name="agree" required> 
+                    <span>I accept the terms and privacy policy</span>
+                </label>
+
+                <button type="submit">🚀 Register now</button>
+            </form>
+
+            <div id="result"></div>
+
+            <div class="login-link">
+                <a href="login.html">🔁 Already have an account? Login here</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ================= THEME TOGGLE (dark/light) =================
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+
+        // check localStorage
+        if (localStorage.getItem('theme') === 'dark') {
+            body.classList.add('dark');
+        } else {
+            body.classList.remove('dark'); // default light
+        }
+
+        themeToggle.addEventListener('click', () => {
+            body.classList.toggle('dark');
+            if (body.classList.contains('dark')) {
+                localStorage.setItem('theme', 'dark');
+            } else {
+                localStorage.setItem('theme', 'light');
+            }
+        });
+
+        // ================= VALIDATION & RESTRICTIONS =================
+        const fname = document.getElementById("fname");
+        const lname = document.getElementById("lname");
+        const email = document.getElementById("email");
+        const pwd = document.getElementById("pwd");
+        const cpwd = document.getElementById("cpwd");
+        const mobile = document.getElementById("mobile");
+        const dob = document.getElementById("dob");
+        const address = document.getElementById("address");
+        const agree = document.getElementById("agree");
+        const result = document.getElementById("result");
+
+        function fnameValid(n){
+            return /^[A-Z][a-zA-Z. ]{1,14}$/.test(n);
+        }
+        function lnameValid(n){
+            return /^[A-Z][a-zA-Z]{1,14}$/.test(n);
+        }
+        function emailValid(e){
+            return /^[A-Za-z0-9._%+-]+@gmail\.com$/.test(e);
+        }
+        function pwdValid(p){
+            return /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{7,}$/.test(p);
+        }
+        function mobileValid(m){
+            return /^[6-9]\d{9}$/.test(m);
+        }
+        function addressValid(a){
+            return a.length <= 15 && /^[a-zA-Z0-9 ,.]+$/.test(a);
+        }
+
+        // input restrictions
+        fname.oninput=()=>fname.value = fname.value.replace(/[^A-Za-z .]/g,'').slice(0,15);
+        lname.oninput=()=>lname.value = lname.value.replace(/[^A-Za-z]/g,'').slice(0,15);
+        mobile.oninput=()=>{
+            mobile.value = mobile.value.replace(/\D/g,'');
+            if(mobile.value.length===1 && !/[6-9]/.test(mobile.value)) mobile.value='';
+            mobile.value = mobile.value.slice(0,10);
+        };
+        address.oninput=()=>address.value = address.value.replace(/[^a-zA-Z0-9 ,.]/g,'').slice(0,15);
+
+        // ================= SUBMIT (fetch to flask) =================
+        async function register(event){
+            event.preventDefault();
+
+            if(!agree.checked){ alert("You must accept the terms."); return; }
+            if(!fnameValid(fname.value)){ alert("First name must start with capital, 2-15 letters, dot/space allowed."); return; }
+            if(!lnameValid(lname.value)){ alert("Last name: start capital, letters only, max 15."); return; }
+            if(!emailValid(email.value)){ alert("Only @gmail.com addresses are allowed."); return; }
+            if(!pwdValid(pwd.value)){ alert("Password too weak — need upper, lower, number, special char, min 7."); return; }
+            if(pwd.value !== cpwd.value){ alert("Passwords do not match."); return; }
+            if(!mobileValid(mobile.value)){ alert("Enter valid Indian mobile (10 digits, starts 6-9)."); return; }
+            if(!addressValid(address.value)){ alert("Address max 15 chars: letters, numbers, spaces, comma, period only."); return; }
+
+            let genderElem = document.querySelector('input[name="gender"]:checked');
+            if(!genderElem){ alert("Please select your gender."); return; }
+
+            const registrationData = {
+                fname: fname.value,
+                lname: lname.value,
+                email: email.value,
+                password: pwd.value,
+                cpassword: cpwd.value,
+                mobile: mobile.value,
+                gender: genderElem.value,
+                dob: dob.value,
+                address: address.value,
+                agree: agree.checked
+            };
+
+            try {
+                // absolute Flask URL
+                const response = await fetch("http://127.0.0.1:5000/register", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(registrationData)
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    console.log("🎉 registration ok", data);
+                    result.style.display = "block";
+                    result.style.background = "#d4edda";
+                    result.style.color = "#155724";
+                    result.style.borderLeftColor = "#28a745";
+                    result.innerHTML = `
+                        <h3 style="margin-bottom:6px;">✅ Registration successful!</h3>
+                        <p>Redirecting to login ...</p>
+                    `;
+                    document.getElementById("registrationForm").reset();
+
+                    setTimeout(() => {
+                        window.location.href = "http://127.0.0.1:5000/login.html";
+                    }, 2000);
+                } else {
+                    alert(data.error || "Registration failed (server response)");
+                }
+            } catch(error) {
+                console.error("❌ connection error:", error);
+                alert("Could not reach Flask server.\n\n1. Run 'python app.py'\n2. Open this page via http://127.0.0.1:5000");
+            }
+        }
+    </script>
+</body>
+</html>
